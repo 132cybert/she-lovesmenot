@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>她爱我吗？</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #fff0f8 0%, #f0f9ff 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .title {
+            font-size: 3em;
+            color: #ff85a2;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 40px;
+            opacity: 0.8;
+        }
+
+        .flower-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 40px auto;
+        }
+
+        .petal {
+            position: absolute;
+            width: 60px;
+            height: 80px;
+            background: linear-gradient(45deg, rgba(255, 179, 217, 0.8), rgba(255, 107, 179, 0.6));
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 179, 0.3);
+            border: none;
+            outline: none;
+        }
+
+        .petal:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 6px 20px rgba(255, 107, 179, 0.5);
+        }
+
+        .petal.falling {
+            animation: fall 1s ease-in forwards;
+        }
+
+        .petal:nth-child(1) { top: 20px; left: 120px; transform: rotate(0deg); }
+        .petal:nth-child(2) { top: 60px; left: 180px; transform: rotate(45deg); }
+        .petal:nth-child(3) { top: 120px; left: 200px; transform: rotate(90deg); }
+        .petal:nth-child(4) { top: 180px; left: 180px; transform: rotate(135deg); }
+        .petal:nth-child(5) { top: 220px; left: 120px; transform: rotate(180deg); }
+        .petal:nth-child(6) { top: 180px; left: 60px; transform: rotate(225deg); }
+        .petal:nth-child(7) { top: 120px; left: 40px; transform: rotate(270deg); }
+        .petal:nth-child(8) { top: 60px; left: 60px; transform: rotate(315deg); }
+
+        .center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.8), rgba(255, 179, 71, 0.6));
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .result-display {
+            font-size: 1.5em;
+            color: #ff6bb3;
+            margin: 20px 0;
+            height: 30px;
+            font-weight: bold;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 30px;
+            max-width: 400px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff6bb3;
+        }
+
+        .note {
+            font-size: 0.9em;
+            color: #999;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 90%;
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ff6bb3;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .modal-body {
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #ff6bb3;
+        }
+
+        .loading {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6bb3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+            to { text-shadow: 2px 2px 20px rgba(255, 107, 179, 0.5); }
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(300px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translate(-50%, -60%); opacity: 0; }
+            to { transform: translate(-50%, -50%); opacity: 1; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">她爱我吗？</h1>
+        <p class="subtitle">摘掉花瓣，揭示命运</p>
+        
+        <div class="flower-container">
+            <button class="petal" onclick="removePetal(this)"></button>
+            <button class="petal" onclick="removePetal(this)"></button>
+            <button class="petal" onclick="removePetal(this)"></button>
+            <button class="petal" onclick="removePetal(this)"></button>
+            <button class="petal" onclick="removePetal(this)"></button>
+            <button class="petal" onclick="removePetal(this)"></button>
+            <button class="petal" onclick="removePetal(this)"></button>
+            <button class="petal" onclick="removePetal(this)"></button>
+            <div class="center"></div>
+        </div>
+        
+        <div class="result-display" id="resultDisplay"></div>
+        <div class="loading" id="loading"></div>
+        
+        <div class="form-container">
+            <div class="form-group">
+                <label for="userSurname">您的姓氏</label>
+                <input type="text" id="userSurname" placeholder="请输入您的姓氏">
+            </div>
+            <div class="form-group">
+                <label for="herSurname">她的姓氏</label>
+                <input type="text" id="herSurname" placeholder="请输入她的姓氏">
+            </div>
+            <div class="form-group">
+                <label for="meetingTime">初遇时辰</label>
+                <input type="text" id="meetingTime" placeholder="例如：2024年春天">
+            </div>
+            <p class="note">可选输入，互联网已有您的所有信息</p>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div class="modal-header">您的结果</div>
+            <div class="modal-body" id="modalBody">
+                <!-- 结果内容将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let petalCount = 8;
+        let currentResult = 0;
+        const results = ['她爱我', '她不爱我'];
+        
+        const divinations = [
+            {
+                symbol: '☰',
+                name: '乾为天',
+                element: '金',
+                analysis: '乾卦象征天，代表刚健、积极、主动。此卦显示她对你有着强烈的好感，但需要你用更主动的方式去表达。金元素暗示着这段感情有着坚实的基础，只要勇于追求，必能获得美好的结果。'
+            },
+            {
+                symbol: '☷',
+                name: '坤为地',
+                element: '土',
+                analysis: '坤卦象征地，代表包容、柔顺、耐心。此卦暗示她可能比较含蓄，需要更多时间来培养感情。土元素表示这段感情需要慢慢耕耘，用真诚和耐心去感化她，终将收获甜蜜的爱情。'
+            },
+            {
+                symbol: '☳',
+                name: '震为雷',
+                element: '木',
+                analysis: '震卦象征雷，代表震动、觉醒、突破。此卦显示你们的感情即将有重大突破，可能会有突如其来的表白或惊喜。木元素预示着这段感情充满生机与活力，需要把握时机勇敢表达。'
+            },
+            {
+                symbol: '☴',
+                name: '巽为风',
+                element: '木',
+                analysis: '巽卦象征风，代表温和、渗透、传播。此卦暗示她对你的感情如风般轻柔，需要细心体察。木元素表示这段感情需要像春风化雨般慢慢渗透，用温柔和关怀去感动她的心。'
+            }
+        ];
+
+        function removePetal(petal) {
+            if (petal.classList.contains('falling')) return;
+            
+            // 显示加载动画
+            document.getElementById('loading').style.display = 'block';
+            
+            // 添加掉落动画
+            petal.classList.add('falling');
+            petalCount--;
+            
+            setTimeout(() => {
+                // 隐藏加载动画
+                document.getElementById('loading').style.display = 'none';
+                
+                // 显示结果
+                const resultDisplay = document.getElementById('resultDisplay');
+                resultDisplay.textContent = results[currentResult];
+                currentResult = (currentResult + 1) % 2;
+                
+                // 如果所有花瓣都摘完了，显示最终结果
+                if (petalCount === 0) {
+                    setTimeout(showFinalResult, 1000);
+                }
+            }, 1000);
+        }
+
+        function showFinalResult() {
+            const userSurname = document.getElementById('userSurname').value || '神秘';
+            const herSurname = document.getElementById('herSurname').value || '她';
+            const meetingTime = document.getElementById('meetingTime').value || '某个美好的时刻';
+            
+            const randomDivination = divinations[Math.floor(Math.random() * divinations.length)];
+            const finalLove = Math.random() > 0.5;
+            
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <div style="font-size: 2em; margin-bottom: 10px;">${randomDivination.symbol}</div>
+                    <div style="font-size: 1.2em; color: #ff6bb3; margin-bottom: 5px;">${randomDivination.name}</div>
+                    <div style="color: #666; margin-bottom: 15px;">五行属性：${randomDivination.element}</div>
+                </div>
+                <div style="text-align: left; background: #f9f9f9; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    <strong>详细分析：</strong><br>
+                    ${randomDivination.analysis}
+                </div>
+                <div style="font-size: 1.3em; font-weight: bold; color: ${finalLove ? '#4CAF50' : '#f44336'};">
+                    最终结论：${finalLove ? '她真心爱着您！' : '她可能还需要更多时间了解您。'}
+                </div>
+                <div style="margin-top: 15px; color: #666; font-size: 0.9em;">
+                    根据${userSurname}先生与${herSurname}小姐在${meetingTime}的相遇，<br>
+                    结合古老的智慧，得出此卦象。
+                </div>
+            `;
+            
+            document.getElementById('resultModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('resultModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
